@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>New Vibes Barber — Marília SP</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --white: #f5f5f5;
+    --gray: #aaaaaa;
+    --muted: #555555;
+    --accent: #e8e0d0;
+    --gold: #c8a96e;
+    --gold2: #e2c98a;
+    --red: #c0392b;
+    --blue: #1a3a6b;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;font-size:16px;}
+  body{background:var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;font-weight:400;overflow-x:hidden;}
+
+  /* ─── CURSOR ─── */
+  body{cursor:none;}
+  #cursor{position:fixed;width:10px;height:10px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s;}
+  #cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(200,169,110,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .18s ease;}
+
+  /* ─── CANVAS BG ─── */
+  #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.25;}
+
+  /* ─── NAV ─── */
+  nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+  nav.solid{background:rgba(10,10,10,.95);border-bottom:1px solid rgba(200,169,110,.15);backdrop-filter:blur(12px);}
+  .nav-logo{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;letter-spacing:4px;color:var(--gold);text-decoration:none;}
+  .nav-logo span{color:rgba(200,169,110,.4);font-size:.65rem;display:block;letter-spacing:6px;font-weight:400;}
+  .nav-links{display:flex;gap:2.5rem;list-style:none;}
+  .nav-links a{color:rgba(245,245,245,.5);text-decoration:none;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;transition:color .3s;}
+  .nav-links a:hover{color:var(--gold);}
+  .nav-cta{background:var(--gold);color:#000;text-decoration:none;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:3px;padding:10px 22px;font-weight:700;transition:background .3s;}
+  .nav-cta:hover{background:var(--gold2);}
+  .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;}
+  .hamburger span{display:block;width:24px;height:1.5px;background:var(--white);transition:.3s;}
+
+  /* ─── HERO ─── */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1;}
+  .hero-grid-overlay{position:absolute;inset:0;background-image:linear-gradient(rgba(200,169,110,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(200,169,110,.04) 1px,transparent 1px);background-size:60px 60px;z-index:1;}
+  .hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,#0a0a0a 80%);z-index:2;}
+  .hero-content{position:relative;z-index:3;text-align:center;padding:2rem;}
+
+  .hero-tag{display:inline-flex;align-items:center;gap:10px;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:5px;color:var(--gold);border:1px solid rgba(200,169,110,.3);padding:8px 20px;margin-bottom:2.5rem;animation:fadeDown .8s .2s both;}
+  .hero-tag::before,.hero-tag::after{content:'';display:block;width:20px;height:1px;background:var(--gold);}
+
+  .hero-title{margin-bottom:1rem;}
+  .hero-title .line1{display:block;font-family:'Orbitron',monospace;font-size:clamp(.9rem,2.5vw,1.4rem);font-weight:400;letter-spacing:16px;color:rgba(245,245,245,.3);animation:fadeDown .8s .35s both;}
+  .hero-title .line2{display:block;font-family:'Bebas Neue',sans-serif;font-size:clamp(5rem,16vw,14rem);line-height:.9;letter-spacing:8px;color:var(--white);animation:fadeDown .8s .45s both;text-shadow:0 0 80px rgba(200,169,110,.15);}
+  .hero-title .line3{display:block;font-family:'Orbitron',monospace;font-size:clamp(.8rem,2vw,1.1rem);font-weight:400;letter-spacing:20px;color:rgba(245,245,245,.3);animation:fadeDown .8s .55s both;}
+
+  .hero-divider{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:2rem auto;animation:fadeIn .8s .7s both;}
+
+  .hero-sub{font-size:1rem;font-weight:300;letter-spacing:4px;color:rgba(245,245,245,.4);text-transform:uppercase;margin-bottom:3rem;animation:fadeDown .8s .8s both;}
+
+  .hero-btns{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;animation:fadeDown .8s .9s both;}
+  .btn-gold{background:var(--gold);color:#000;text-decoration:none;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:3px;padding:16px 36px;font-weight:700;display:inline-block;transition:all .3s;position:relative;overflow:hidden;}
+  .btn-gold::after{content:'';position:absolute;inset:0;background:var(--gold2);transform:translateX(-100%);transition:transform .3s;}
+  .btn-gold:hover::after{transform:translateX(0);}
+  .btn-gold span{position:relative;z-index:1;}
+  .btn-outline{background:transparent;color:var(--white);text-decoration:none;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:3px;padding:15px 36px;border:1px solid rgba(245,245,245,.25);display:inline-block;transition:all .3s;}
+  .btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+
+  .hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;animation:fadeIn 1s 1.2s both;}
+  .hero-scroll span{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:4px;color:rgba(245,245,245,.2);}
+  .scroll-bar{width:1px;height:50px;background:linear-gradient(var(--gold),transparent);animation:scrollAnim 2s ease-in-out infinite;}
+  @keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-20px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ─── SECTION COMMONS ─── */
+  section{position:relative;z-index:1;}
+  .sec-label{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:5px;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:12px;}
+  .sec-label::before{content:'';display:block;width:30px;height:1px;background:var(--gold);}
+  .sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,5rem);letter-spacing:3px;color:var(--white);line-height:1;margin-bottom:1.5rem;}
+  .sec-sub{font-size:.95rem;color:var(--gray);font-weight:300;line-height:1.8;max-width:520px;}
+
+  /* ─── SOBRE ─── */
+  .sobre{padding:8rem 3rem;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+  .sobre-right{position:relative;}
+  .logo-box{border:1px solid rgba(200,169,110,.2);padding:3rem 2.5rem;display:flex;flex-direction:column;align-items:center;gap:1rem;text-align:center;background:var(--bg2);position:relative;}
+  .logo-box::before,.logo-box::after{content:'';position:absolute;width:40px;height:40px;}
+  .logo-box::before{top:-1px;left:-1px;border-top:2px solid var(--gold);border-left:2px solid var(--gold);}
+  .logo-box::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);}
+  .pole-wrap{display:flex;align-items:center;gap:1.5rem;}
+  .barber-pole{width:16px;height:90px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);flex-shrink:0;}
+  .pole-seg{height:20%;width:100%;}
+  .pole-seg.r{background:var(--red);}
+  .pole-seg.w{background:#f5f5f5;}
+  .pole-seg.b{background:var(--blue);}
+  .logo-text-inner{text-align:left;}
+  .lti-new{font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:8px;color:rgba(245,245,245,.35);display:block;}
+  .lti-vibes{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:5px;color:var(--white);line-height:1;display:block;}
+  .lti-barber{font-family:'Rajdhani',sans-serif;font-size:.8rem;letter-spacing:8px;color:rgba(245,245,245,.5);display:block;font-weight:500;}
+  .lti-since{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:3px;color:var(--gold);display:block;margin-top:.75rem;}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-top:2rem;}
+  .stat-box{background:var(--bg3);border:1px solid rgba(200,169,110,.1);padding:1.2rem;text-align:center;}
+  .stat-n{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--gold);letter-spacing:2px;}
+  .stat-l{font-family:'Orbitron',monospace;font-size:.45rem;letter-spacing:2px;color:rgba(245,245,245,.3);text-transform:uppercase;margin-top:4px;}
+
+  /* ─── BARBEIRO ─── */
+  .team-sec{padding:6rem 3rem;background:var(--bg2);border-top:1px solid rgba(200,169,110,.08);border-bottom:1px solid rgba(200,169,110,.08);}
+  .team-inner{max-width:1200px;margin:0 auto;}
+  .team-header{text-align:center;margin-bottom:4rem;}
+  .team-grid{display:flex;justify-content:center;}
+  .barber-card{background:var(--bg);border:1px solid rgba(200,169,110,.15);max-width:340px;width:100%;overflow:hidden;position:relative;transition:transform .3s,border-color .3s;}
+  .barber-card:hover{transform:translateY(-6px);border-color:var(--gold);}
+  .barber-avatar{width:100%;aspect-ratio:4/5;background:linear-gradient(135deg,var(--bg3) 0%,#1e1e1e 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+  .barber-avatar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60%;background:linear-gradient(transparent,var(--bg));}
+  .barber-initials{font-family:'Bebas Neue',sans-serif;font-size:6rem;color:rgba(200,169,110,.15);letter-spacing:4px;z-index:1;}
+  .barber-scissors{position:absolute;font-size:3rem;color:rgba(200,169,110,.08);bottom:30%;right:20%;}
+  .barber-info{padding:1.5rem;position:relative;}
+  .barber-info::before{content:'';position:absolute;top:0;left:1.5rem;right:1.5rem;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+  .barber-role{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:.4rem;}
+  .barber-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:3px;color:var(--white);}
+  .barber-desc{font-size:.85rem;color:var(--gray);font-weight:300;margin-top:.5rem;line-height:1.6;}
+
+  /* ─── AGENDAR ─── */
+  .agendar-sec{padding:8rem 3rem;}
+  .agendar-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start;}
+  .agendar-left .sec-sub{margin-bottom:2rem;}
+  .info-block{margin-bottom:1.2rem;}
+  .info-block-label{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:.3rem;}
+  .info-block-val{font-size:.95rem;color:var(--white);font-weight:500;line-height:1.6;}
+  .wa-big{display:flex;align-items:center;gap:.75rem;background:rgba(37,211,102,.07);border:1px solid rgba(37,211,102,.2);padding:1rem 1.5rem;margin-top:2rem;text-decoration:none;transition:background .3s;}
+  .wa-big:hover{background:rgba(37,211,102,.14);}
+  .wa-big svg{flex-shrink:0;}
+  .wa-big-text{display:flex;flex-direction:column;}
+  .wa-big-text span:first-child{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:3px;color:rgba(37,211,102,.7);}
+  .wa-big-text span:last-child{font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:600;color:#25d366;letter-spacing:2px;}
+
+  /* FORM */
+  .form-box{background:var(--bg2);border:1px solid rgba(200,169,110,.12);padding:2.5rem;}
+  .form-box-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;color:var(--white);margin-bottom:.5rem;}
+  .form-box-sub{font-size:.8rem;color:var(--muted);letter-spacing:2px;font-family:'Orbitron',monospace;margin-bottom:2rem;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+  .fg{display:flex;flex-direction:column;gap:6px;}
+  .fg label{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+  .fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid rgba(245,245,245,.08);color:var(--white);font-family:'Rajdhani',sans-serif;font-size:.95rem;padding:12px 14px;outline:none;transition:border-color .3s;-webkit-appearance:none;border-radius:0;width:100%;}
+  .fg input::placeholder,.fg textarea::placeholder{color:rgba(245,245,245,.2);}
+  .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold);}
+  .fg select option{background:#1a1a1a;}
+  .fg textarea{height:90px;resize:none;}
+  .fg.full{margin-bottom:1rem;}
+  .form-submit{width:100%;background:var(--gold);color:#000;border:none;font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:3px;padding:16px;font-weight:700;cursor:pointer;transition:background .3s;margin-top:.5rem;}
+  .form-submit:hover{background:var(--gold2);}
+  #form-msg{text-align:center;font-family:'Orbitron',monospace;font-size:.6rem;letter-spacing:2px;margin-top:.75rem;min-height:1rem;}
+
+  /* ─── FOOTER ─── */
+  footer{background:var(--bg);border-top:1px solid rgba(200,169,110,.12);padding:5rem 3rem 2rem;}
+  .footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:3rem;margin-bottom:4rem;}
+  .footer-brand .fb-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:6px;color:var(--white);}
+  .footer-brand .fb-logo span{display:block;font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:8px;color:var(--gold);margin-top:2px;}
+  .footer-brand p{font-size:.85rem;color:var(--muted);margin-top:1rem;line-height:1.8;}
+  .footer-col h4{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:1.2rem;}
+  .footer-col p,.footer-col a{font-size:.9rem;color:rgba(245,245,245,.4);line-height:2;text-decoration:none;display:block;}
+  .footer-col a:hover{color:var(--gold);}
+  .footer-bottom{max-width:1200px;margin:0 auto;padding-top:2rem;border-top:1px solid rgba(245,245,245,.05);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+  .footer-bottom span{font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:2px;color:rgba(245,245,245,.15);}
+  .footer-pole{display:flex;align-items:center;gap:.5rem;}
+  .pole-mini{width:8px;height:30px;border-radius:4px;overflow:hidden;}
+  .pole-mini div{height:20%;width:100%;}
+  .pole-mini .r{background:var(--red);}
+  .pole-mini .w{background:white;}
+  .pole-mini .b{background:var(--blue);}
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s ease;}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:960px){
+    .sobre{grid-template-columns:1fr;gap:3rem;padding:5rem 2rem;}
+    .agendar-inner{grid-template-columns:1fr;gap:3rem;}
+    .footer-grid{grid-template-columns:1fr 1fr;gap:2rem;}
+    .footer-brand{grid-column:1/-1;}
+  }
+  @media(max-width:700px){
+    nav{padding:1rem 1.5rem;}
+    .nav-links,.nav-cta{display:none;}
+    .hamburger{display:flex;}
+    .mobile-menu{display:none;position:fixed;inset:0;background:rgba(10,10,10,.97);z-index:499;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;}
+    .mobile-menu.open{display:flex;}
+    .mobile-menu a{font-family:'Orbitron',monospace;font-size:.9rem;letter-spacing:6px;color:rgba(245,245,245,.6);text-decoration:none;text-transform:uppercase;}
+    .mobile-menu a:hover{color:var(--gold);}
+    .hero-title .line2{font-size:clamp(4rem,18vw,7rem);}
+    .form-row{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .sobre{padding:4rem 1.5rem;}
+    .agendar-sec{padding:5rem 1.5rem;}
+    .team-sec{padding:5rem 1.5rem;}
+    footer{padding:4rem 1.5rem 2rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- CANVAS BG -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#inicio" onclick="closeMobile()">Início</a>
+  <a href="#sobre" onclick="closeMobile()">Sobre</a>
+  <a href="#barbeiro" onclick="closeMobile()">Barbeiro</a>
+  <a href="#agendar" onclick="closeMobile()">Agendar</a>
+  <a href="#contato" onclick="closeMobile()">Contato</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-logo" href="#inicio">NVB <span>NEW VIBES BARBER</span></a>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#barbeiro">Barbeiro</a></li>
+    <li><a href="#agendar">Agendar</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a class="nav-cta" href="#agendar">Agendar Agora</a>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-grid-overlay"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Since 2023 &nbsp;·&nbsp; Marília – SP</div>
+    <h1 class="hero-title">
+      <span class="line1">NEW</span>
+      <span class="line2">VIBES</span>
+      <span class="line3">BARBER</span>
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-sub">Precisão · Estilo · Atitude</p>
+    <div class="hero-btns">
+      <a href="#agendar" class="btn-gold"><span>Agendar Horário</span></a>
+      <a href="#sobre" class="btn-outline">Conheça a Gente</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>scroll</span>
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="sobre">
+    <div class="sobre-left reveal">
+      <div class="sec-label">Sobre nós</div>
+      <h2 class="sec-title">Mais que um corte.<br>Uma experiência.</h2>
+      <p class="sec-sub">Fundada em 2023, a New Vibes Barber chegou a Marília com uma proposta diferente: combinar técnica, estilo e um ambiente único para o homem moderno. Cada detalhe é pensado para você sair daqui renovado.</p>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-n" data-target="2">0</div>
+          <div class="stat-l">Anos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n" data-target="500">0</div>
+          <div class="stat-l">Clientes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n" data-target="100">0</div>
+          <div class="stat-l">% Dedicação</div>
+        </div>
+      </div>
+    </div>
+    <div class="sobre-right reveal">
+      <div class="logo-box">
+        <div class="pole-wrap">
+          <div class="barber-pole">
+            <div class="pole-seg r"></div>
+            <div class="pole-seg w"></div>
+            <div class="pole-seg b"></div>
+            <div class="pole-seg w"></div>
+            <div class="pole-seg r"></div>
+          </div>
+          <div class="logo-text-inner">
+            <span class="lti-new">NEW</span>
+            <span class="lti-vibes">VIBES</span>
+            <span class="lti-barber">BARBER</span>
+            <span class="lti-since">— SINCE 2023 —</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BARBEIRO -->
+<section class="team-sec" id="barbeiro">
+  <div class="team-inner">
+    <div class="team-header reveal">
+      <div class="sec-label" style="justify-content:center;">Nosso profissional</div>
+      <h2 class="sec-title" style="text-align:center;">O Mestre por Trás<br>da Navalha</h2>
+    </div>
+    <div class="team-grid reveal">
+      <div class="barber-card">
+        <div class="barber-avatar">
+          <img src="pedro.jpeg" alt="Pedro Carvalho" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;">
+          <div class="barber-scissors">✂</div>
+        </div>
+        <div class="barber-info">
+          <div class="barber-role">Master Barber</div>
+          <div class="barber-name">Pedro Carvalho</div>
+          <p class="barber-desc">Especialista em degradê, cortes modernos e barba. Comprometido em oferecer o melhor para cada cliente que passa pela cadeira.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDAR -->
+<section class="agendar-sec" id="agendar">
+  <div class="agendar-inner">
+    <div class="agendar-left reveal">
+      <div class="sec-label">Agendar</div>
+      <h2 class="sec-title">Reserve seu<br>Horário</h2>
+      <p class="sec-sub">Fale direto com a gente pelo WhatsApp ou preencha o formulário.</p>
+
+      <div style="margin-top:2rem;">
+        <div class="info-block">
+          <div class="info-block-label">Endereço</div>
+          <div class="info-block-val">Av. Duarte da Costa, N 229<br>Marília – SP</div>
+        </div>
+        <div class="info-block">
+          <div class="info-block-label">Horário de Funcionamento</div>
+          <div class="info-block-val">Segunda a Sexta: 9h às 20h<br>Sábado: 9h às 18h30</div>
+        </div>
+        <div class="info-block">
+          <div class="info-block-label">WhatsApp</div>
+          <div class="info-block-val">(14) 98157-5108</div>
+        </div>
+      </div>
+
+      <a class="wa-big" href="https://wa.me/5514981575108" target="_blank">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#25d366">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        <div class="wa-big-text">
+          <span>Falar no WhatsApp</span>
+          <span>(14) 98157-5108</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="agendar-right reveal">
+      <div class="form-box">
+        <div class="form-box-title">Formulário de Agendamento</div>
+        <div class="form-box-sub">// preencha os dados abaixo</div>
+        <form id="bookForm">
+          <div class="form-row">
+            <div class="fg">
+              <label>Nome</label>
+              <input type="text" id="fn" placeholder="Seu nome" required/>
+            </div>
+            <div class="fg">
+              <label>WhatsApp</label>
+              <input type="tel" id="fp" placeholder="(14) 9..." required/>
+            </div>
+          </div>
+          <div class="fg full">
+            <label>Serviço</label>
+            <select id="fs" required>
+              <option value="">Selecione o serviço...</option>
+              <option>Corte masculino</option>
+              <option>Barba completa</option>
+              <option>Combo — Corte + Barba</option>
+              <option>Hidratação capilar</option>
+              <option>Corte infantil</option>
+              <option>Pigmentação</option>
+            </select>
+          </div>
+          <div class="fg full">
+            <label>Observações</label>
+            <textarea id="fm" placeholder="Horário preferido, estilo desejado..."></textarea>
+          </div>
+          <button type="submit" class="form-submit">ENVIAR AGENDAMENTO</button>
+          <div id="form-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER / CONTATO -->
+<footer id="contato">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="fb-logo">NEW VIBES <span>BARBER SINCE 2023</span></div>
+      <p>Precisão, estilo e atitude.<br>Marília – SP, desde 2023.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Localização</h4>
+      <p>Av. Duarte da Costa, N 229</p>
+      <p>Marília – SP</p>
+    </div>
+    <div class="footer-col">
+      <h4>Horários</h4>
+      <p>Seg – Sex: 9h às 20h</p>
+      <p>Sábado: 9h às 18h30</p>
+    </div>
+    <div class="footer-col">
+      <h4>Contato</h4>
+      <a href="https://wa.me/5514981575108" target="_blank">(14) 98157-5108</a>
+      <p>Acompanhe os stories</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 New Vibes Barber · Marília – SP</span>
+    <div class="footer-pole">
+      <div class="pole-mini">
+        <div class="r"></div><div class="w"></div><div class="b"></div><div class="w"></div><div class="r"></div>
+      </div>
+      <span>New Vibes Barber</span>
+    </div>
+    <span>Todos os direitos reservados</span>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cur.style.transform = 'translate(-50%,-50%) scale(2.5)';
+    ring.style.transform = 'translate(-50%,-50%) scale(1.5)';
+    ring.style.borderColor = 'rgba(200,169,110,.6)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cur.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.borderColor = 'rgba(200,169,110,.4)';
+  });
+});
+
+// CANVAS BG PARTICLES
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, pts = [];
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+for(let i=0;i<70;i++) pts.push({
+  x: Math.random()*window.innerWidth,
+  y: Math.random()*window.innerHeight,
+  vx: (Math.random()-.5)*.3,
+  vy: (Math.random()-.5)*.3,
+  r: Math.random()*1.5+.3
+});
+function drawCanvas(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0) p.x=W; if(p.x>W) p.x=0;
+    if(p.y<0) p.y=H; if(p.y>H) p.y=0;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(200,169,110,.5)';
+    ctx.fill();
+  });
+  pts.forEach((a,i) => pts.slice(i+1).forEach(b => {
+    const d = Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<120){
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+      ctx.strokeStyle=`rgba(200,169,110,${.15*(1-d/120)})`;
+      ctx.lineWidth=.5;
+      ctx.stroke();
+    }
+  }));
+  requestAnimationFrame(drawCanvas);
+}
+drawCanvas();
+
+// NAV SCROLL
+const nb = document.getElementById('navbar');
+window.addEventListener('scroll',()=>{ nb.classList.toggle('solid',scrollY>60); });
+
+// MOBILE MENU
+function toggleMenu(){ document.getElementById('mobileMenu').classList.toggle('open'); }
+function closeMobile(){ document.getElementById('mobileMenu').classList.remove('open'); }
+
+// SCROLL REVEAL
+const revs = document.querySelectorAll('.reveal');
+const ro = new IntersectionObserver(es => es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); ro.unobserve(e.target); } }),{threshold:.12});
+revs.forEach(el=>ro.observe(el));
+
+// COUNT UP
+const counters = document.querySelectorAll('.stat-n[data-target]');
+const co = new IntersectionObserver(es => es.forEach(e => {
+  if(!e.isIntersecting) return;
+  const el = e.target, target = +el.dataset.target, suffix = target===100 ? '%' : target===500 ? '+' : '+';
+  let n=0; const step = target/60;
+  const iv = setInterval(()=>{ n=Math.min(n+step,target); el.textContent=Math.floor(n)+suffix; if(n>=target) clearInterval(iv); },25);
+  co.unobserve(el);
+}),{threshold:.5});
+counters.forEach(el=>co.observe(el));
+
+// FORM
+document.getElementById('bookForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = document.getElementById('fn').value.trim();
+  const phone = document.getElementById('fp').value.trim();
+  const service = document.getElementById('fs').value;
+  const msg = document.getElementById('fm').value.trim();
+  if(!name||!phone||!service){
+    document.getElementById('form-msg').style.color='#e05555';
+    document.getElementById('form-msg').textContent='⚠ Preencha os campos obrigatórios.';
+    return;
+  }
+  const text = encodeURIComponent(`Olá! Sou ${name}.\nGostaria de agendar: ${service}.\nMeu contato: ${phone}${msg ? '\nObs: '+msg : ''}`);
+  window.open(`https://wa.me/5514981575108?text=${text}`,'_blank');
+  document.getElementById('form-msg').style.color='#25d366';
+  document.getElementById('form-msg').textContent='✓ Redirecionando para o WhatsApp...';
+  e.target.reset();
+});
+</script>
+</body>
+</html>
